@@ -1,0 +1,38 @@
+name: Collect Portal Media
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # Runs automatically every 6 hours
+  workflow_dispatch:         # Allows manual runs anytime
+
+jobs:
+  collect-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies and Chromium
+        run: |
+          pip install playwright gTTS
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run media collector
+        run: python media_collector.py
+
+      - name: Upload media files as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-media-${{ github.run_number }}
+          path: |
+            media_data/images/
+            media_data/video/
+            media_data/audio/
+          retention-days: 7
